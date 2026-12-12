@@ -59,6 +59,15 @@ class RecoveryTests(unittest.TestCase):
             restore_portable(bad, destination, "password")
         self.assertFalse(destination.exists())
 
+    def test_restore_rejects_a_missing_tombstone_table(self):
+        self.v.db.execute("DROP TABLE tombstones")
+        target = self.root / "incomplete.lmb"
+        backup_portable(self.v, target, "twelve-plus-test-password")
+        destination = self.root / "rejected"
+        with self.assertRaises(VaultError):
+            restore_portable(target, destination, "twelve-plus-test-password")
+        self.assertFalse(destination.exists())
+
     def test_plaintext_export_excludes_quarantine_and_internal_plans(self):
         self.v.save("p", "VISIBLE_SYNTHETIC_MARKER")
         self.v.save("p", "QUARANTINED_SYNTHETIC_MARKER", quarantine=True)

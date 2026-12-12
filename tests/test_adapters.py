@@ -190,6 +190,7 @@ class AdapterTests(unittest.TestCase):
                 "payload": {
                     "type": "message",
                     "role": "assistant",
+                    "id": "stable-assistant-fixture",
                     "content": [{"type": "output_text", "text": "World"}],
                 },
             },

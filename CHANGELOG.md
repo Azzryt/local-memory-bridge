@@ -7,7 +7,8 @@
 - Eight scoped MCP tools, revision-safe handoffs/tasks, paginated reads and bounded output.
 - Portable encrypted recovery, user review/release/confirmation/deletion, plaintext export and optional foreground watch.
 - Client configuration preview/install/guarded rollback with encrypted backups and preservation of existing settings.
-- 58 synthetic tests passing locally; Windows/Linux CI configured, wheel built, 10,000-record local benchmark recorded. Actual client registration/reload and package smoke remain separate gates.
+- 70 synthetic tests passing locally after the independent review fix pass; Windows/Linux CI configured, wheel built and package stdio smoke passed, 10,000-record local benchmark recorded.
+- Registered all three client commands with encrypted backups, verified unchanged unrelated settings, and read the shared setup handoff through each registered command. Native app reload/tool calls and historical import rollout remain pending.
 
 ## Unreleased — implementation checkpoint
 

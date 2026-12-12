@@ -113,7 +113,7 @@ def load_key(vault: Path, create=False) -> bytes:
     vault = Path(vault)
     target = vault / "vault.key"
     if not target.exists():
-        if not create or (vault / "memory.db").exists():
+        if not create or ((vault / "memory.db").exists() and not target.exists()):
             raise VaultError("missing_key_no_automatic_replacement")
         try:
             install_key(vault, os.urandom(32))

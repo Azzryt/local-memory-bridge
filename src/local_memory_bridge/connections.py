@@ -50,6 +50,7 @@ def prepare_connections(snippets, home):
                 continue
             if is_toml:
                 new = text + "\n" + snippet
+                tomllib.loads(new)
             else:
                 original[key] = {**existing, NAME: addition[key][NAME]}
                 new = json.dumps(original, ensure_ascii=False, indent=2) + "\n"
@@ -62,7 +63,7 @@ def prepare_connections(snippets, home):
     return plans
 
 
-def _atomic(path, data):
+def _atomic(path, data, expected):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = Path(str(path) + ".lmb-new")
     try:
@@ -81,6 +82,8 @@ def _atomic(path, data):
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
+        if _read(path) != expected:
+            raise VaultError("configuration_changed")
         os.replace(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)
@@ -108,7 +111,7 @@ def apply_connections(plans, backup_dir):
         for plan, backup in zip(plans, backups):
             if _read(plan["path"]) != plan["old"]:
                 raise VaultError("configuration_changed")
-            _atomic(plan["path"], plan["new"])
+            _atomic(plan["path"], plan["new"], plan["old"])
             applied.append(backup)
     except BaseException:
         for backup in reversed(applied):
@@ -124,6 +127,6 @@ def rollback_connection(backup):
     if current is None or hashlib.sha256(current).hexdigest() != payload["expected_new_sha256"]:
         raise VaultError("configuration_changed_since_install")
     if payload["existed"]:
-        _atomic(path, base64.b64decode(payload["old"]))
+        _atomic(path, base64.b64decode(payload["old"]), current)
     else:
         path.unlink()

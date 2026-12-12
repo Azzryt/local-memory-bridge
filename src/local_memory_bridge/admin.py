@@ -8,7 +8,7 @@ import sqlite3
 from .crypto import Cipher, password_pack, password_unpack
 from .errors import VaultError
 from .keys import install_key, restrict_directory
-from .store import SCHEMA, Vault
+from .store import SCHEMA, Vault, validate_layout
 
 
 def _write_new(target, data):
@@ -50,6 +50,7 @@ def restore_portable(source, destination, password):
         version = check.execute("PRAGMA user_version").fetchone()[0]
         if version not in (1, SCHEMA):
             raise VaultError("unsupported_schema")
+        validate_layout(check)
         if check.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
             raise VaultError("invalid_backup_database")
         row = check.execute("SELECT v FROM meta WHERE k='check'").fetchone()

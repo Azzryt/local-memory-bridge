@@ -92,4 +92,6 @@
 
 ## Execution ledger
 
+Current status: Tasks 1–4 implemented and tested. Task 5 tools/config registration and exact-command protocol verification completed; actual native-client reload/tool calls are pending. Task 6 local build/install smoke, lint, benchmark and 70-test suite passed; remote CI is configured, not claimed run. Independent review material findings were reproduced and fixed. Historical rollout remains pending explicit project mapping/client reload. See the ledger for chronological evidence rather than replaying completed tasks.
+
 See `docs/implementation-progress.md` for RED/GREEN evidence, runtime decisions, compatibility results, completed tasks and blockers. No publish or remote push is included.

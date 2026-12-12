@@ -2,6 +2,31 @@
 
 ## Continuation after dependency installation — 2026-12-12
 
+### Review fix pass
+
+### Activation and final evidence
+
+- Production registration applied under the actual Windows profile owner, not the sandbox identity. Codex, Claude Code and Antigravity now have a local_memory_bridge MCP entry; original settings/servers were preserved and DPAPI-encrypted originals remain under ignored private/config-backups.
+- Created the owner-bound production vault and saved one curated setup handoff from this chat. An existing handoff would have been preserved. No raw historical conversations or medical data were imported into it.
+- Read back and compared the real registered configurations against their encrypted originals: unrelated settings preserved for all three. Launched each exact registered command under the profile owner's account, completed official MCP handshakes, discovered eight tools, and read the same shared handoff. Evidence: docs/connection-status.json.
+- This does not establish a model tool call from the native applications. Their MCP reload/restart and subsequent memory_status/handoff_read calls remain the required external gate. No application was closed or restarted automatically.
+- Final rebuilt-wheel smoke passed: isolated package import, lmb entry point and production stdio memory save/search. Dependencies were deliberately reused from the tested local environment. Evidence: docs/package-smoke.json.
+- Latest full source suite remains 70/70 passing; lint passed. GitHub CI is configured but not executed remotely. The project stays on feat/local-memory-bridge and has not been published.
+- All material findings from the independent review were fixed in one regression pass; no second review was claimed. Historical import rollout by explicit project remains pending after client reload.
+
+### Detailed fixes
+
+- Independent whole-branch review of 924cf35 identified seven material issues. All were reproduced before fixes: quoted/JSON password redaction, incomplete table layouts, first-key publication race, unstable fallback history IDs, unknown Antigravity conversational payloads/identities, TOML and staging-time configuration changes, and transient source activity in watch.
+- Credential redaction now consumes full quoted/JSON values. MCP/import paths share it; explicit end-to-end tests verify that reviewed/indexed content contains none of the synthetic password.
+- Existing stores and restored backups must contain all required tables/columns. Lost tombstones/history/index tables are never silently recreated as a healthy existing store.
+- Stable source IDs are required; missing message IDs use a timestamp/role identity and ambiguous cases fail explicitly. Physical row positions or filenames are no longer substituted as durable identities. This can reject older malformed/ambiguous logs rather than lose deduplication/forgetting guarantees.
+- Registration validates generated TOML and rechecks source bytes after staging, immediately before replacement. A simultaneous independent final rename still cannot be made into a universal filesystem compare-and-swap; run registration while configuration writers are idle. Changes detected during staging are preserved, and encrypted originals support guarded rollback.
+- Foreground watching retries file rotation/append races without committing a failed file.
+- Final source suite: 70/70 passed, 0 skips/errors in 35.713 seconds. Ruff check passed and final wheel rebuilt. Fresh read-only Antigravity adapter v2 scan: 13 readable files, 23 visible messages, 25 DB/WAL hashes unchanged.
+- Package smoke passed after clearing inherited PYTHONPATH for wheel installation and explicitly reusing the installed Windows dependency paths. It verifies package import from the fresh wheel environment, lmb entry point and real production stdio save/search with eight tools. Runtime dependencies are reused; this is not a claim of a hermetic dependency environment.
+- Final review: minor (deferred): configuration preparation can replace specific VaultError conflict codes with invalid_client_configuration. It preserves data/settings but reduces diagnostic specificity.
+- Final review: Ruling: real-client reload/tool calls, unseen vendor formats and remote CI remain unverified external gates; they are not inferred from fixture labels, read-only scans or a configured workflow.
+
 - Dependency blocker resolved by the user's installation. Baseline 26 tests passed, including DPAPI, encryption and process concurrency.
 - Implemented encrypted preview/commit with stable fingerprints, per-file transactions, source identity/content deduplication, append/replay handling, redaction and quarantine. Nine importer tests pass.
 - Implemented portable password-encrypted backup/restore, explicit plaintext export, user quarantine review/release/confirmation/forget, and foreground opt-in watching.

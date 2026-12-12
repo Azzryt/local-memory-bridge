@@ -1,0 +1,8 @@
+{
+  "wheel": "local_memory_bridge-0.1.0-py3-none-any.whl",
+  "wheel_import_isolated_from_checkout": true,
+  "runtime_dependencies_reused": true,
+  "entrypoint_version": "0.1.0",
+  "production_stdio_smoke": true,
+  "tool_count": 8
+}

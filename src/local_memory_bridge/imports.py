@@ -13,7 +13,7 @@ _KEYS = re.compile(
     r"\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9_]{16,}|github_pat_[A-Za-z0-9_]{16,}|AKIA[A-Z0-9]{16})\b"
 )
 _ASSIGN = re.compile(
-    r"(?i)\b(api[_-]?key|password|passwd|access[_-]?token|secret)\s*[:=]\s*[\"']?[^\s\"'`,;]+"
+    r"""(?i)(?P<prefix>(?P<quote>["']?)\b(?:api[_-]?key|password|passwd|(?:access[_-]?)?token|secret|pin)\b(?P=quote)\s*[:=]\s*)(?:"(?:\\.|[^"\\])*(?:"|$)|'(?:\\.|[^'\\])*(?:'|$)|[^\r\n,;}\]]+)"""
 )
 _BEARER = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/-]+=*")
 _PEM = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----", re.S)
@@ -23,7 +23,7 @@ _MEDICAL = re.compile(r"(?i)\b(patient|mrn|diagnosis|medical record)\b|مريض|
 def sanitize(text):
     cleaned = _PEM.sub("[REDACTED PRIVATE KEY]", text)
     cleaned = _KEYS.sub("[REDACTED]", cleaned)
-    cleaned = _ASSIGN.sub(lambda m: m.group(1) + "=[REDACTED]", cleaned)
+    cleaned = _ASSIGN.sub(lambda m: m.group("prefix") + '"[REDACTED]"', cleaned)
     cleaned = _BEARER.sub("Bearer [REDACTED]", cleaned)
     return cleaned, cleaned != text or bool(_MEDICAL.search(text))
 

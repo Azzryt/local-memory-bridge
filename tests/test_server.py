@@ -147,3 +147,17 @@ class ProtocolTests(unittest.IsolatedAsyncioTestCase):
         with Vault(self.root, b"x" * 32) as vault:
             vault.forget("synthetic-project", second["id"])
         self.assertIsNone((await self.call(2, "handoff_read"))["record"])
+
+    @clients
+    async def test_json_and_quoted_passwords_are_not_stored_or_returned(self):
+        texts = [
+            '{"password":"synthetic multi word passphrase"}',
+            'password="synthetic multi word passphrase"',
+        ]
+        for text in texts:
+            saved = await self.call(0, "memory_save", content=text)
+            self.assertTrue(saved["quarantined"])
+            with Vault(self.root, b"x" * 32) as vault:
+                reviewed = vault.get("synthetic-project", saved["id"], include_quarantine=True)
+                self.assertNotIn("passphrase", reviewed["content"])
+            self.assertEqual((await self.call(1, "memory_search", query="passphrase"))["records"], [])

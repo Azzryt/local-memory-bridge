@@ -4,6 +4,7 @@ from contextlib import contextmanager, ExitStack
 from datetime import datetime, timezone
 import io
 import json
+import hashlib
 from pathlib import Path
 import sqlite3
 import time
@@ -12,7 +13,7 @@ from .wire import decode_fields
 
 MAX_LINE = 16 * 1024 * 1024
 MAX_INPUT = 512 * 1024 * 1024
-ADAPTER_VERSION = "1"
+ADAPTER_VERSION = "2"
 
 
 class AdapterError(ValueError):
@@ -80,7 +81,7 @@ def _agy(path):
             if not {"idx", "step_type", "status", "step_payload", "step_format"} <= cols:
                 raise AdapterError("unsupported_antigravity_schema")
             meta = db.execute("SELECT cascade_id FROM trajectory_meta").fetchall()
-            if len(meta) != 1 or not isinstance(meta[0][0], str):
+            if len(meta) != 1 or not isinstance(meta[0][0], str) or not meta[0][0].strip():
                 raise AdapterError("unsupported_antigravity_identity")
             conversation = meta[0][0]
             project_hint, parent = None, None
@@ -97,6 +98,8 @@ def _agy(path):
             ):
                 if kind not in (14, 15):
                     continue
+                if type(idx) is not int or idx < 0:
+                    raise AdapterError("invalid_antigravity_step_identity")
                 if fmt != 0:
                     raise AdapterError("unsupported_antigravity_payload_format")
                 fields = decode_fields(payload)
@@ -106,6 +109,13 @@ def _agy(path):
                 if not isinstance(nested, bytes):
                     raise AdapterError("missing_antigravity_payload")
                 body = decode_fields(nested)
+                known = (
+                    {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18}
+                    if kind == 14
+                    else {1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16, 17, 18}
+                )
+                if body and not known.intersection(body):
+                    raise AdapterError("unsupported_antigravity_conversation_payload")
                 # Descriptor-verified in installed agy 1.1.15: never field 3/6/7 (thinking/ID/tools).
                 text = (
                     (_text(body, 2) or _text(body, 1)) if kind == 14 else (_text(body, 8) or _text(body, 1))
@@ -210,8 +220,9 @@ def _blocks(content, allowed):
 
 
 def _json_messages(path, adapter):
-    session = path.name.removesuffix(".zst").removesuffix(".jsonl")
+    session = None
     cwd, parent = None, None
+    fallback_ids = {}
     for idx, row in _json_lines(path):
         if adapter == "codex":
             payload = row.get("payload", {})
@@ -226,7 +237,7 @@ def _json_messages(path, adapter):
                 continue
             role = payload.get("role")
             text = _blocks(payload.get("content"), {"input_text", "output_text", "text"})
-            message = payload.get("id") or str(idx)
+            message = payload.get("id")
         elif adapter == "claude":
             payload = row.get("message", {})
             if not isinstance(payload, dict) or row.get("type") not in ("user", "assistant"):
@@ -237,7 +248,7 @@ def _json_messages(path, adapter):
             cwd = row.get("cwd", cwd)
             role = payload.get("role")
             text = _blocks(payload.get("content"), {"text"})
-            message = row.get("uuid") or str(idx)
+            message = row.get("uuid")
             parent = row.get("parentUuid")
         else:
             role, text = row.get("role"), row.get("content")
@@ -252,6 +263,18 @@ def _json_messages(path, adapter):
             cwd, parent = row.get("project_hint"), row.get("parent")
         if role not in ("user", "assistant") or not text.strip():
             continue
+        if not isinstance(session, str) or not session.strip():
+            raise AdapterError("missing_session_identity")
+        if not message:
+            timestamp = row.get("timestamp")
+            if not isinstance(timestamp, str) or not timestamp.strip():
+                raise AdapterError("ambiguous_message_identity")
+            message = "timestamp:" + hashlib.sha256(json.dumps([role, timestamp]).encode()).hexdigest()
+            if message in fallback_ids and fallback_ids[message] != text:
+                raise AdapterError("ambiguous_message_identity")
+            fallback_ids[message] = text
+        if not isinstance(message, str) or not message.strip():
+            raise AdapterError("invalid_message_identity")
         yield {
             "source": adapter,
             "conversation": str(session),

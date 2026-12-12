@@ -58,6 +58,8 @@ Changed inputs require a new preview. Each file commits atomically; repeated/mov
 
 Adapters: Antigravity SQLite/Protobuf (experimentally checked against agy 1.1.15), Codex JSONL/Zstandard, Claude Code project JSONL, and common JSONL with `conversation`, `message`, `role` (user/assistant), `content`. Preserve source IDs, roles, timestamps and available parent references. Exclude hidden thinking, tool/environment dumps, attachments and authentication/config files. This is text retrieval, not lossless session restoration into another app.
 
+Logs without stable session/message identities or an unambiguous timestamp fallback are explicitly refused. Filenames and physical line numbers are not durable identities. Registration should run while other configuration writers are idle; staging-time changes are checked again before replacement, but unrelated simultaneous filesystem renames cannot be universally serialized.
+
 Antigravity checkpointed/no-WAL sources use immutable reads without creating sidecars. WAL sources use the SQLite backup API and require existing SHM. Missing SHM, unknown schemas and corrupt payloads fail explicitly. Live WAL reads use existing shared-memory coordination. Local source DB/WAL hash evidence is in `docs/antigravity-compatibility.json`; counts can change as apps create chats.
 
 Secret/medical patterns trigger redaction/quarantine before indexing. Detection cannot find every secret or patient identifier. Quarantined records are unavailable to MCP even via guessed IDs. User-side review/inclusion is explicit:

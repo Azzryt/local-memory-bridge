@@ -28,7 +28,18 @@ with tempfile.TemporaryDirectory() as directory:
         env=clean_env,
     )
     env = dict(os.environ)
-    env["PYTHONPATH"] = sysconfig.get_path("purelib")
+    dependencies = Path(sysconfig.get_path("purelib"))
+    env["PYTHONPATH"] = os.pathsep.join(
+        str(p)
+        for p in (
+            dependencies,
+            dependencies / "win32",
+            dependencies / "win32/lib",
+            dependencies / "Pythonwin",
+            dependencies / "pywin32_system32",
+        )
+        if p.exists()
+    )
     probe = temporary / "probe.py"
     probe.write_text(
         "import local_memory_bridge; from pathlib import Path; import sys; assert Path(local_memory_bridge.__file__).is_relative_to(Path(sys.argv[1]))\n"

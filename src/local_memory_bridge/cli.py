@@ -64,18 +64,33 @@ def scan(source, adapter):
 
 def _watch(vault, args):
     from .imports import preview, commit, _selected, _fingerprint
+    from .errors import VaultError
 
     last = None
     totals = Counter()
     try:
         while True:
-            signature = [
-                (str(p), _fingerprint(p, args.adapter)) for p in _selected(args.source, args.adapter)
-            ]
-            if signature != last:
-                plan = preview(vault, args.source, args.adapter, args.project)
-                totals.update(commit(vault, plan["preview_id"], args.project))
-                last = signature
+            try:
+                signature = [
+                    (str(p), _fingerprint(p, args.adapter)) for p in _selected(args.source, args.adapter)
+                ]
+                if signature != last:
+                    plan = preview(vault, args.source, args.adapter, args.project)
+                    totals.update(commit(vault, plan["preview_id"], args.project))
+                    last = signature
+            except (VaultError, AdapterError, OSError) as exc:
+                retry = isinstance(exc, OSError) or str(exc) in {
+                    "no_matching_sources",
+                    "source_unavailable",
+                    "source_changed_requires_fresh_preview",
+                    "source_changed_during_import",
+                    "source_changed_during_preview",
+                    "source_changed_during_snapshot",
+                }
+                if not retry:
+                    raise
+                totals["retry_polls"] += 1
+                last = None
             time.sleep(args.interval)
     except KeyboardInterrupt:
         return {"stopped": True, **dict(totals)}

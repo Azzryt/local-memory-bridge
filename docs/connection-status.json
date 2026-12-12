@@ -1,0 +1,32 @@
+{
+  "clients": [
+    {
+      "client": "codex",
+      "registered": true,
+      "unrelated_settings_preserved": true,
+      "configured_command_stdio_verified": true,
+      "shared_handoff_readable": true,
+      "tool_count": 8
+    },
+    {
+      "client": "claude",
+      "registered": true,
+      "unrelated_settings_preserved": true,
+      "configured_command_stdio_verified": true,
+      "shared_handoff_readable": true,
+      "tool_count": 8
+    },
+    {
+      "client": "antigravity",
+      "registered": true,
+      "unrelated_settings_preserved": true,
+      "configured_command_stdio_verified": true,
+      "shared_handoff_readable": true,
+      "tool_count": 8
+    }
+  ],
+  "native_app_reload_required": true,
+  "native_app_tool_calls_verified": false,
+  "historical_conversations_imported": false,
+  "profile_owner_vault_initialized": true
+}

@@ -78,3 +78,59 @@ class CommandTests(unittest.TestCase):
         self.assertIn("Patient", self.call("review", saved["id"])[1]["content"])
         self.assertEqual(self.call("release", saved["id"])[0], 0)
         self.assertEqual(self.call("search", "Patient")[1]["records"][0]["id"], saved["id"])
+
+    def test_watch_retries_an_append_between_preview_and_commit(self):
+        from local_memory_bridge.imports import commit
+        from local_memory_bridge.errors import VaultError
+
+        self.call("init")
+        source = self.root / "source.jsonl"
+        source.write_text(
+            json.dumps({"conversation": "s", "message": "m", "role": "user", "content": "retry fixture"})
+            + "\n"
+        )
+        calls = 0
+
+        def changed_once(*args):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                raise VaultError("source_changed_requires_fresh_preview")
+            return commit(*args)
+
+        with (
+            patch("local_memory_bridge.imports.commit", changed_once),
+            patch("local_memory_bridge.cli.time.sleep", side_effect=[None, KeyboardInterrupt]),
+        ):
+            code, result = self.call("watch", "--adapter", "common", "--source", str(source))
+        self.assertEqual(code, 0)
+        self.assertTrue(result["stopped"])
+        self.assertEqual(result["imported"], 1)
+
+    def test_watch_survives_temporary_rollover(self):
+        self.call("init")
+        folder = self.root / "selected"
+        folder.mkdir()
+        source = folder / "source.jsonl"
+        hidden = folder / "source.pending"
+        source.write_text(
+            json.dumps({"conversation": "s", "message": "m", "role": "user", "content": "rollover fixture"})
+            + "\n"
+        )
+        cycles = 0
+
+        def rotate(interval):
+            nonlocal cycles
+            cycles += 1
+            if cycles == 1:
+                source.rename(hidden)
+            elif cycles == 2:
+                hidden.rename(source)
+            else:
+                raise KeyboardInterrupt
+
+        with patch("local_memory_bridge.cli.time.sleep", rotate):
+            code, result = self.call("watch", "--adapter", "common", "--source", str(folder))
+        self.assertEqual(code, 0)
+        self.assertEqual(result["retry_polls"], 1)
+        self.assertEqual(result["imported"], 1)

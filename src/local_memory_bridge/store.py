@@ -17,6 +17,22 @@ SCHEMA = 2
 KINDS = {"note", "decision", "preference", "conversation", "task", "handoff", "import_plan"}
 
 
+def validate_layout(db):
+    required = {
+        "meta": {"k", "v"},
+        "records": {"id", "scope", "rev", "payload", "fp", "origin", "quarantine"},
+        "terms": {"scope", "term", "rid"},
+        "history": {"rid", "rev", "payload"},
+        "tombstones": {"scope", "origin"},
+    }
+    tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    for name, columns in required.items():
+        if name not in tables or not columns <= {
+            row[1] for row in db.execute("PRAGMA table_info(" + name + ")")
+        }:
+            raise VaultError("incomplete_vault_schema")
+
+
 def normalize(text):
     text = unicodedata.normalize("NFKC", text).casefold()
     text = "".join(c for c in text if not unicodedata.combining(c) and c != "ـ")
@@ -51,6 +67,8 @@ class Vault:
             version = self.db.execute("PRAGMA user_version").fetchone()[0]
             if version not in (0, 1, SCHEMA):
                 raise VaultError("unsupported_schema")
+            if version in (1, SCHEMA):
+                validate_layout(self.db)
             if version == 1:
                 check = self.db.execute("SELECT v FROM meta WHERE k='check'").fetchone()
                 if not check or self.cipher.open(check[0], b"lmb-check-v1") != {"schema": 1}:
