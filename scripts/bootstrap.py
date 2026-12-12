@@ -1,0 +1,15 @@
+"""Create a project-only environment; never change global Python packages."""
+from pathlib import Path
+import subprocess
+import sys
+
+root = Path(__file__).resolve().parents[1]
+runtime = Path(r"C:\Users\zeyad\AppData\Local\Python\pythoncore-3.14-64\python.exe")
+if not runtime.exists():
+    runtime = Path(sys.executable)
+venv_python = root / ".venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+if not venv_python.exists():
+    subprocess.run([str(runtime), "-m", "venv", str(root / ".venv")], check=True)
+pip = [str(venv_python), "-m", "pip", "--disable-pip-version-check", "install", "--no-cache-dir", "--timeout", "30", "--retries", "1"]
+subprocess.run([*pip, "setuptools==80.9.0", "wheel==0.45.1"], cwd=root, check=True)
+subprocess.run([*pip, "--no-build-isolation", "-e", ".[dev]"], cwd=root, check=True)

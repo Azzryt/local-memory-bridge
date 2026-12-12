@@ -1,0 +1,22 @@
+{
+  "adapter": "antigravity",
+  "adapter_version": "1",
+  "scanned_files": 13,
+  "readable_files": 13,
+  "failed_files": 0,
+  "messages": 23,
+  "roles": {
+    "user": 13,
+    "assistant": 10
+  },
+  "errors": {},
+  "persistent_import_performed": false,
+  "main_and_wal_files_unchanged": true,
+  "source_file_count_hashed": 25,
+  "tested_agy_version": "1.1.15",
+  "limitations": [
+    "text only; tools, thinking, attachments and config excluded",
+    "experimental versioned adapter; unknown schemas fail explicitly",
+    "no persistent user-history import performed"
+  ]
+}
