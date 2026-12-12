@@ -1,4 +1,5 @@
 """Short safe runner: python scripts/run.py test [test.module] or <module> [args]."""
+
 from pathlib import Path
 import subprocess
 import sys

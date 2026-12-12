@@ -1,4 +1,5 @@
 """Windows current-user DPAPI. No plaintext key file or non-Windows fallback."""
+
 import ctypes
 from ctypes import wintypes
 import os
@@ -25,8 +26,15 @@ def _dpapi(data: bytes, protect: bool) -> bytes:
     source = DataBlob(len(data), ctypes.cast(raw, ctypes.POINTER(ctypes.c_ubyte)))
     result = DataBlob()
     function = crypt.CryptProtectData if protect else crypt.CryptUnprotectData
-    function.argtypes = [ctypes.POINTER(DataBlob), ctypes.c_void_p, ctypes.c_void_p,
-                         ctypes.c_void_p, ctypes.c_void_p, wintypes.DWORD, ctypes.POINTER(DataBlob)]
+    function.argtypes = [
+        ctypes.POINTER(DataBlob),
+        ctypes.c_void_p,
+        ctypes.c_void_p,
+        ctypes.c_void_p,
+        ctypes.c_void_p,
+        wintypes.DWORD,
+        ctypes.POINTER(DataBlob),
+    ]
     function.restype = wintypes.BOOL
     if not function(ctypes.byref(source), None, None, None, None, 1, ctypes.byref(result)):
         raise VaultError("dpapi_unavailable_for_current_user")
@@ -40,7 +48,13 @@ def _current_sid():
     advapi = ctypes.WinDLL("advapi32", use_last_error=True)
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     advapi.OpenProcessToken.argtypes = [wintypes.HANDLE, wintypes.DWORD, ctypes.POINTER(wintypes.HANDLE)]
-    advapi.GetTokenInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)]
+    advapi.GetTokenInformation.argtypes = [
+        wintypes.HANDLE,
+        ctypes.c_int,
+        ctypes.c_void_p,
+        wintypes.DWORD,
+        ctypes.POINTER(wintypes.DWORD),
+    ]
     advapi.ConvertSidToStringSidW.argtypes = [ctypes.c_void_p, ctypes.POINTER(wintypes.LPWSTR)]
     kernel.CloseHandle.argtypes = [wintypes.HANDLE]
     kernel.LocalFree.argtypes = [ctypes.c_void_p]
@@ -68,8 +82,11 @@ def _current_sid():
 def restrict_directory(path: Path):
     path.mkdir(parents=True, exist_ok=True, mode=0o700)
     if os.name == "nt":
-        result = subprocess.run(["icacls", str(path), "/inheritance:r", "/grant:r", f"*{_current_sid()}:(OI)(CI)F"],
-                                capture_output=True, creationflags=0x08000000)
+        result = subprocess.run(
+            ["icacls", str(path), "/inheritance:r", "/grant:r", f"*{_current_sid()}:(OI)(CI)F"],
+            capture_output=True,
+            creationflags=0x08000000,
+        )
         if result.returncode:
             raise VaultError("cannot_restrict_vault_permissions")
     else:

@@ -1,4 +1,5 @@
 """Read-only transcript adapters. Text only: never tool dumps or model thinking."""
+
 from contextlib import contextmanager, ExitStack
 from datetime import datetime, timezone
 import io
@@ -35,31 +36,35 @@ def _text(fields, number):
 @contextmanager
 def sqlite_snapshot(path: Path):
     """Backup API includes committed WAL content; source is never opened writable."""
-    path=path.resolve()
-    wal,shm=Path(str(path)+"-wal"),Path(str(path)+"-shm")
-    has_wal=wal.exists()
+    path = path.resolve()
+    wal, shm = Path(str(path) + "-wal"), Path(str(path) + "-shm")
+    has_wal = wal.exists()
     if has_wal and not shm.exists():
         raise AdapterError("wal_requires_existing_shared_memory")
     with ExitStack() as handles:
         # On the Windows target these read handles also prevent sidecar deletion/replacement
         # between the presence check and SQLite opening them. Never make absent sidecars.
-        for file in ([path,wal,shm] if has_wal else [path]):
+        for file in [path, wal, shm] if has_wal else [path]:
             handles.enter_context(file.open("rb"))
-        before=path.stat()
-        uri=path.as_uri()+"?mode=ro"+("" if has_wal else "&immutable=1")
-        source=sqlite3.connect(uri,uri=True,timeout=2)
-        target=sqlite3.connect(":memory:")
-        deadline=time.monotonic()+15
+        before = path.stat()
+        uri = path.as_uri() + "?mode=ro" + ("" if has_wal else "&immutable=1")
+        source = sqlite3.connect(uri, uri=True, timeout=2)
+        target = sqlite3.connect(":memory:")
+        deadline = time.monotonic() + 15
         try:
-            page_size=source.execute("PRAGMA page_size").fetchone()[0]
-            def progress(status,remaining,total):
-                if time.monotonic()>deadline or total*page_size>MAX_INPUT:
+            page_size = source.execute("PRAGMA page_size").fetchone()[0]
+
+            def progress(status, remaining, total):
+                if time.monotonic() > deadline or total * page_size > MAX_INPUT:
                     raise AdapterError("snapshot_limit")
-            source.backup(target,pages=256,progress=progress,sleep=0.05)
-            after=path.stat()
-            if not has_wal and (wal.exists() or (before.st_size,before.st_mtime_ns)!=(after.st_size,after.st_mtime_ns)):
+
+            source.backup(target, pages=256, progress=progress, sleep=0.05)
+            after = path.stat()
+            if not has_wal and (
+                wal.exists() or (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns)
+            ):
                 raise AdapterError("source_changed_during_snapshot")
-            target.set_progress_handler(lambda:int(time.monotonic()>deadline),10000)
+            target.set_progress_handler(lambda: int(time.monotonic() > deadline), 10000)
             yield target
         finally:
             target.close()
@@ -79,13 +84,17 @@ def _agy(path):
                 raise AdapterError("unsupported_antigravity_identity")
             conversation = meta[0][0]
             project_hint, parent = None, None
-            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='trajectory_metadata_blob'").fetchone():
+            if db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='trajectory_metadata_blob'"
+            ).fetchone():
                 row = db.execute("SELECT data FROM trajectory_metadata_blob WHERE id='main'").fetchone()
                 if row:
                     tm = decode_fields(row[0])
                     project_hint = _text(tm, 7) if len(tm.get(7, [])) < 2 else None
                     parent = _text(tm, 5) or None
-            for idx, kind, status, payload, fmt in db.execute("SELECT idx,step_type,status,step_payload,step_format FROM steps ORDER BY idx"):
+            for idx, kind, status, payload, fmt in db.execute(
+                "SELECT idx,step_type,status,step_payload,step_format FROM steps ORDER BY idx"
+            ):
                 if kind not in (14, 15):
                     continue
                 if fmt != 0:
@@ -98,7 +107,9 @@ def _agy(path):
                     raise AdapterError("missing_antigravity_payload")
                 body = decode_fields(nested)
                 # Descriptor-verified in installed agy 1.1.15: never field 3/6/7 (thinking/ID/tools).
-                text = (_text(body, 2) or _text(body, 1)) if kind == 14 else (_text(body, 8) or _text(body, 1))
+                text = (
+                    (_text(body, 2) or _text(body, 1)) if kind == 14 else (_text(body, 8) or _text(body, 1))
+                )
                 if not text.strip():
                     continue
                 timestamp = None
@@ -108,13 +119,45 @@ def _agy(path):
                     if created:
                         seconds = _single(decode_fields(created), 1, 0)
                         timestamp = datetime.fromtimestamp(seconds, timezone.utc).isoformat()
-                yield {"source": "antigravity", "conversation": conversation, "message": str(idx),
-                       "role": "user" if kind == 14 else "assistant", "content": text,
-                       "timestamp": timestamp, "project_hint": project_hint, "parent": parent}
+                yield {
+                    "source": "antigravity",
+                    "conversation": conversation,
+                    "message": str(idx),
+                    "role": "user" if kind == 14 else "assistant",
+                    "content": text,
+                    "timestamp": timestamp,
+                    "project_hint": project_hint,
+                    "parent": parent,
+                }
     except AdapterError:
         raise
     except (sqlite3.Error, ValueError, UnicodeError, TypeError, OverflowError, OSError) as exc:
         raise AdapterError("invalid_antigravity_database") from exc
+
+
+def _validate_zstd(source, zstandard):
+    """The streaming reader can accept truncated EOF; explicitly require frame completion."""
+    decoder = None
+    complete = False
+    total = 0
+    while chunk := source.read(256):
+        while chunk:
+            if decoder is None:
+                decoder = zstandard.ZstdDecompressor(max_window_size=128 * 1024).decompressobj()
+                complete = False
+            total += len(decoder.decompress(chunk))
+            if total > MAX_INPUT:
+                raise AdapterError("input_limit")
+            if decoder.eof:
+                chunk = decoder.unused_data
+                complete = True
+                decoder = None
+            else:
+                chunk = b""
+                complete = False
+    if not complete:
+        raise AdapterError("incomplete_zstd_frame")
+    source.seek(0)
 
 
 def _json_lines(path):
@@ -122,7 +165,11 @@ def _json_lines(path):
         with path.open("rb") as source:
             if path.suffix == ".zst":
                 import zstandard
-                raw = zstandard.ZstdDecompressor().stream_reader(source)
+
+                _validate_zstd(source, zstandard)
+                raw = zstandard.ZstdDecompressor(max_window_size=128 * 1024).stream_reader(
+                    source, read_across_frames=True
+                )
             else:
                 raw = source
             with io.BufferedReader(raw) as stream:
@@ -155,7 +202,11 @@ def _blocks(content, allowed):
         return content
     if not isinstance(content, list):
         return ""
-    return "\n".join(x["text"] for x in content if isinstance(x, dict) and x.get("type") in allowed and isinstance(x.get("text"), str))
+    return "\n".join(
+        x["text"]
+        for x in content
+        if isinstance(x, dict) and x.get("type") in allowed and isinstance(x.get("text"), str)
+    )
 
 
 def _json_messages(path, adapter):
@@ -190,14 +241,27 @@ def _json_messages(path, adapter):
             parent = row.get("parentUuid")
         else:
             role, text = row.get("role"), row.get("content")
-            if not isinstance(text, str) or role not in ("user", "assistant") or not row.get("conversation") or not row.get("message"):
+            if (
+                not isinstance(text, str)
+                or role not in ("user", "assistant")
+                or not row.get("conversation")
+                or not row.get("message")
+            ):
                 raise AdapterError("invalid_common_record")
             session, message = row["conversation"], str(row["message"])
             cwd, parent = row.get("project_hint"), row.get("parent")
         if role not in ("user", "assistant") or not text.strip():
             continue
-        yield {"source": adapter, "conversation": str(session), "message": str(message), "role": role,
-               "content": text, "timestamp": row.get("timestamp"), "project_hint": cwd, "parent": parent}
+        yield {
+            "source": adapter,
+            "conversation": str(session),
+            "message": str(message),
+            "role": role,
+            "content": text,
+            "timestamp": row.get("timestamp"),
+            "project_hint": cwd,
+            "parent": parent,
+        }
 
 
 def read_messages(path: Path, adapter: str):

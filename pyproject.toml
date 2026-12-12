@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "local-memory-bridge"
 version = "0.1.0"
 description = "Local encrypted project memory shared by MCP clients"
+readme = "README.md"
 requires-python = ">=3.12"
 dependencies = ["mcp>=1.20,<2", "cryptography>=46,<48", "zstandard>=0.25,<1"]
 

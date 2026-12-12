@@ -1,4 +1,5 @@
 """Strict, size-bounded protobuf wire reader; no tolerant-prefix recovery."""
+
 MAX_BYTES = 16 * 1024 * 1024
 
 
@@ -34,7 +35,7 @@ def decode_fields(data: bytes) -> dict[int, list[int | bytes | tuple[int, bytes]
             size = varint() if wire == 2 else (8 if wire == 1 else 4)
             if size > len(data) - pos:
                 raise ValueError("truncated_field")
-            value = data[pos:pos + size]
+            value = data[pos : pos + size]
             pos += size
             if wire != 2:
                 # Preserve the distinction: fixed32/fixed64 bytes are not strings/messages.

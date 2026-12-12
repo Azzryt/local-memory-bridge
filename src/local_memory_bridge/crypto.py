@@ -45,7 +45,7 @@ def password_pack(data: bytes, password: str) -> bytes:
 
 
 def password_unpack(data: bytes, password: str) -> bytes:
-    if not data.startswith(b"LMB1") or len(data) < 48 or len(data) > 512*1024*1024:
+    if not data.startswith(b"LMB1") or len(data) < 48 or len(data) > 512 * 1024 * 1024:
         raise VaultError("invalid_backup")
     try:
         key = Scrypt(salt=data[4:20], length=32, n=2**17, r=8, p=1).derive(password.encode())

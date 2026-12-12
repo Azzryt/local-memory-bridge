@@ -1,0 +1,12 @@
+{
+  "records": 10000,
+  "queries": 100,
+  "python": "3.14.5",
+  "platform": "Windows-11-10.0.26340-SP0",
+  "processor": "Intel64 Family 6 Model 158 Stepping 9, GenuineIntel",
+  "insert_seconds": 44.263,
+  "search_median_ms": 0.168,
+  "search_p95_ms": 0.257,
+  "synthetic_data_only": true,
+  "token_savings_measured": false
+}

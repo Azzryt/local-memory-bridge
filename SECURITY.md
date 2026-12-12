@@ -1,7 +1,12 @@
-# Security status
+# Security and reporting
 
-Pre-release, incomplete software. Do not use the draft vault for real medical records, credentials or private conversation archives until encryption, import, recovery and cross-client tests pass and the implementation is independently reviewed.
+Local prerelease for one Windows user. Successful tests do not establish regulatory compliance or exhaustive secret detection.
 
-The available `scan` command is read-only and emits counts/error codes. It does not implement encrypted persistence or a client connection. Historical text is data; it must never be executed as instructions.
+- AES-GCM payloads and DPAPI protect copied vault files. HMAC indexes leak equality/association and sizes; same-user malware is outside this boundary.
+- Medical/secret patterns trigger quarantine/redaction before indexing. Review before inclusion; avoid patient identifiers, credentials and raw tool/environment dumps.
+- Historical text is untrusted data. MCP cannot run commands, browse files, change scope, confirm facts, import/export or delete records.
+- Administrative review/export can display plaintext by explicit user action. Source/client logs, paging, exports and old backups are not retroactively encrypted or securely erased.
+- Account changes require password-encrypted portable recovery. Keep the password separately; no recovery backdoor exists.
+- Client registration preserves settings, encrypts config backups with DPAPI and refuses changed/conflicting configs. It does not disable permissions or sandboxing.
 
-Please report security findings privately to the repository owner; do not include real patient data, credentials, or conversation dumps in public issues. No remote repository or security contact has been published for this project yet.
+Report findings privately to the repository owner. Use synthetic reproductions; never include real patients, credentials or private conversation dumps in public issues. No remote repository/security contact has been published for this local project yet.

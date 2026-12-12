@@ -1,5 +1,23 @@
 # Implementation ledger — plan: docs/superpowers/plans/2026-12-12-local-memory-bridge.md
 
+## Continuation after dependency installation — 2026-12-12
+
+- Dependency blocker resolved by the user's installation. Baseline 26 tests passed, including DPAPI, encryption and process concurrency.
+- Implemented encrypted preview/commit with stable fingerprints, per-file transactions, source identity/content deduplication, append/replay handling, redaction and quarantine. Nine importer tests pass.
+- Implemented portable password-encrypted backup/restore, explicit plaintext export, user quarantine review/release/confirmation/forget, and foreground opt-in watching.
+- Implemented eight fixed-scope MCP tools. Official SDK stdio tests use three independent labelled processes sharing one store; they cover save/search/handoffs, task revision conflicts, private scopes, guessed quarantine IDs, pagination and bounded responses. This is not a claim that each installed client has loaded the server.
+- Added config preview/apply/guarded rollback. Existing entries/settings and original DACLs are preserved; backups are DPAPI encrypted. Tests cover empty Antigravity config, existing other servers, concurrent edits and rollback. A real dry run showed three additions only; no global settings changed yet.
+- Tightened protobuf text types, completed-Zstandard-frame validation, authenticated quarantine flags, and fail-closed integrity-marker handling. Schema v1 migrates transactionally to v2 with an encrypted pre-migration backup. Synthetic migration retains data/quarantine and old revision IDs.
+- A full run exposed a first-start WAL race (`database is locked`); a cross-process startup lock was added. The reproducing concurrent-init tests and subsequent full suite pass.
+- Latest full verification: `python scripts/run.py test` → 58/58 passed, 0 skips/errors (38.822 seconds on local Windows Python 3.14.5). Ruff check passed. Wheel build succeeded. Synthetic 10,000-record benchmark is recorded in `docs/benchmark.json`.
+- Package-isolation smoke initially exposed inherited PYTHONPATH affecting pip's installed-package discovery. The smoke runner now clears it during installation and forces the wheel into the isolated package environment; retest pending.
+- Configured synthetic-only Windows/Linux Python 3.12–3.14 CI. Remote CI has not run because no remote repository was created or published.
+- Remaining: independent whole-branch review/fixes, final wheel smoke, actual MCP registration/reload and real-client tool calls. Real history has only been parsed in read-only compatibility scans; no live history has been persistently imported.
+- Ruling: Completed Zstandard frames are validated with bounded streaming before parsing because the streaming reader alone accepted truncated EOF. This adds local decompression work to avoid false successful imports.
+- Ruling: Use DPAPI-backed production keys on Windows only; Linux CI injects keys in synthetic fixtures. No plaintext-key fallback is exposed in production.
+
+## Earlier checkpoint history
+
 - 2026-12-12: User approved the design and explicitly requested execution, Antigravity first. Native execution chosen to conserve context.
 - Antigravity baseline: installed agy 1.1.15; 12 readable conversation DBs, 410 steps, 190 conversational steps. Probed descriptor field names from installed binary: user_response=19.2, planner response=20.1, modified_response=20.8. Thinking, raw thinking, signatures, tool arguments and message IDs are not visible response text and must not be imported. 12 user texts and 9 visible assistant texts were found; other assistant steps may be tool-only/thinking-only.
 - Ruling: Use the installed Python 3.14 runtime for the venv rather than default 3.15, to improve dependency wheel availability; package floor stays 3.12.

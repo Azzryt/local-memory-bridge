@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0 — local prerelease, not published
+
+- Encrypted shared vault, DPAPI key lifecycle, Arabic/English keyed search and transactional v1→v2 migration with backup.
+- Preview/commit history import with redaction/quarantine, fingerprints, deduplication and interrupted-file rollback.
+- Eight scoped MCP tools, revision-safe handoffs/tasks, paginated reads and bounded output.
+- Portable encrypted recovery, user review/release/confirmation/deletion, plaintext export and optional foreground watch.
+- Client configuration preview/install/guarded rollback with encrypted backups and preservation of existing settings.
+- 58 synthetic tests passing locally; Windows/Linux CI configured, wheel built, 10,000-record local benchmark recorded. Actual client registration/reload and package smoke remain separate gates.
+
 ## Unreleased — implementation checkpoint
 
 - Added descriptor-verified, read-only Antigravity SQLite/Protobuf text reader and counts-only scan command.
