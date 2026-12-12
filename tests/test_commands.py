@@ -52,7 +52,7 @@ class CommandTests(unittest.TestCase):
         for name in ("claude", "antigravity"):
             data = json.loads((directory / (name + ".json")).read_text())
             args = data["mcpServers"]["local_memory_bridge"]["args"]
-            self.assertIn(str(self.root / "vault"), args)
+            self.assertIn(str((self.root / "vault").resolve()), args)
             self.assertEqual(args[-1], name)
         self.assertFalse((self.root / "vault").exists())
 
