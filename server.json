@@ -1,17 +1,18 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
   "name": "io.github.zeyadelshreef99/local-memory-bridge",
-  "description": "Encrypted local project memory shared by Codex, Claude Code and Google Antigravity via MCP, with history import, secret redaction and Arabic/English search.",
+  "description": "Encrypted local project memory shared by Codex, Claude Code and Antigravity via MCP.",
   "repository": {
     "url": "https://github.com/zeyadelshreef99/local-memory-bridge",
     "source": "github"
   },
-  "version": "0.1.1",
+  "version": "0.1.2",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "local-memory-bridge",
-      "version": "0.1.1",
+      "runtimeHint": "uvx",
+      "version": "0.1.2",
       "transport": {
         "type": "stdio"
       },
