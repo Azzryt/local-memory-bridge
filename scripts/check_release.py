@@ -29,6 +29,11 @@ def main():
             raise SystemExit("MIT license file is missing from wheel")
     with tarfile.open(sources[0], "r:gz") as archive:
         source_names = archive.getnames()
+    required_source_files = ("tests/mcp_fixture.py", "scripts/bootstrap.py", "docs/WINDOWS_TRIAL.md")
+    if any(
+        not any(name.endswith("/" + required) for name in source_names) for required in required_source_files
+    ):
+        raise SystemExit("Source distribution is missing a test fixture or first-use file")
     for name in [*names, *source_names]:
         parts = Path(name).parts
         if Path(name).is_absolute() or ".." in parts or any(p in {"private", ".venv", ".git"} for p in parts):

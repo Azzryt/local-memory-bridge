@@ -1,0 +1,5 @@
+include CHANGELOG.md CONTRIBUTING.md SECURITY.md
+recursive-include tests *.py
+recursive-include scripts *.py
+prune docs
+include docs/WINDOWS_TRIAL.md docs/PUBLISHING.md docs/demo-run.json docs/demo.gif
