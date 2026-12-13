@@ -71,8 +71,17 @@ def build_server(vault, project, client):
     @server.tool(annotations=ReadOnly, structured_output=True)
     @_guard
     def memory_search(
-        query: Annotated[str, Field(min_length=1, max_length=2048, description="Whole words to search for, Arabic or English. All words must match (AND search); there is no semantic or fuzzy matching.")],
-        limit: Annotated[int, Field(ge=1, le=20, description="Maximum records to return, 1-20. Default 5.")] = 5,
+        query: Annotated[
+            str,
+            Field(
+                min_length=1,
+                max_length=2048,
+                description="Whole words to search for, Arabic or English. All words must match (AND search); there is no semantic or fuzzy matching.",
+            ),
+        ],
+        limit: Annotated[
+            int, Field(ge=1, le=20, description="Maximum records to return, 1-20. Default 5.")
+        ] = 5,
     ) -> dict[str, Any]:
         """Search shared project memory for past decisions, notes and imported history.
 
@@ -87,8 +96,22 @@ def build_server(vault, project, client):
     @server.tool(annotations=ReadOnly, structured_output=True)
     @_guard
     def memory_get(
-        ids: Annotated[list[str], Field(min_length=1, max_length=5, description="Record IDs returned by memory_search, handoff_read or task_list. 1-5 IDs per call.")],
-        offset: Annotated[int, Field(ge=0, le=100000, description="Character offset for paging long content. Use the next_offset value from a previous response; 0 starts at the beginning.")] = 0,
+        ids: Annotated[
+            list[str],
+            Field(
+                min_length=1,
+                max_length=5,
+                description="Record IDs returned by memory_search, handoff_read or task_list. 1-5 IDs per call.",
+            ),
+        ],
+        offset: Annotated[
+            int,
+            Field(
+                ge=0,
+                le=100000,
+                description="Character offset for paging long content. Use the next_offset value from a previous response; 0 starts at the beginning.",
+            ),
+        ] = 0,
     ) -> dict[str, Any]:
         """Fetch full memory records by ID, for example after memory_search.
 
@@ -101,10 +124,32 @@ def build_server(vault, project, client):
     @server.tool(annotations=Write, structured_output=True)
     @_guard
     def memory_save(
-        content: Annotated[str, Field(min_length=1, max_length=10000, description="The note, decision or preference to store, up to 10000 characters. Never include passwords, API keys or patient identifiers; sensitive patterns are quarantined for user review.")],
-        kind: Annotated[Literal["note", "decision", "preference"], Field(description="Record kind: 'decision' for choices and their rationale, 'preference' for user preferences, 'note' for everything else.")] = "note",
-        evidence_ids: Annotated[list[str] | None, Field(description="Optional IDs of records this note is derived from, max 20. Cite evidence when saving conclusions from search results.")] = None,
-        supersedes: Annotated[str | None, Field(description="Optional ID of an older record this one replaces, for example when a decision changes.")] = None,
+        content: Annotated[
+            str,
+            Field(
+                min_length=1,
+                max_length=10000,
+                description="The note, decision or preference to store, up to 10000 characters. Never include passwords, API keys or patient identifiers; sensitive patterns are quarantined for user review.",
+            ),
+        ],
+        kind: Annotated[
+            Literal["note", "decision", "preference"],
+            Field(
+                description="Record kind: 'decision' for choices and their rationale, 'preference' for user preferences, 'note' for everything else."
+            ),
+        ] = "note",
+        evidence_ids: Annotated[
+            list[str] | None,
+            Field(
+                description="Optional IDs of records this note is derived from, max 20. Cite evidence when saving conclusions from search results."
+            ),
+        ] = None,
+        supersedes: Annotated[
+            str | None,
+            Field(
+                description="Optional ID of an older record this one replaces, for example when a decision changes."
+            ),
+        ] = None,
     ) -> dict[str, Any]:
         """Save a durable note, decision or preference to shared project memory.
 
@@ -157,10 +202,30 @@ def build_server(vault, project, client):
     @server.tool(annotations=Write, structured_output=True)
     @_guard
     def handoff_write(
-        summary: Annotated[str, Field(min_length=1, max_length=10000, description="Concise summary of what was done, current state and open risks. No secrets or patient identifiers.")],
-        next_steps: Annotated[list[str], Field(max_length=20, description="Ordered next steps for whoever continues, max 20 items of 500 characters each.")],
-        expected_revision: Annotated[int, Field(description="Revision of the current handoff from handoff_read, or 0 when none exists. Mismatches fail with revision_conflict instead of overwriting another assistant's update.")],
-        evidence_ids: Annotated[list[str] | None, Field(description="Optional IDs of records supporting this handoff, max 20.")] = None,
+        summary: Annotated[
+            str,
+            Field(
+                min_length=1,
+                max_length=10000,
+                description="Concise summary of what was done, current state and open risks. No secrets or patient identifiers.",
+            ),
+        ],
+        next_steps: Annotated[
+            list[str],
+            Field(
+                max_length=20,
+                description="Ordered next steps for whoever continues, max 20 items of 500 characters each.",
+            ),
+        ],
+        expected_revision: Annotated[
+            int,
+            Field(
+                description="Revision of the current handoff from handoff_read, or 0 when none exists. Mismatches fail with revision_conflict instead of overwriting another assistant's update."
+            ),
+        ],
+        evidence_ids: Annotated[
+            list[str] | None, Field(description="Optional IDs of records supporting this handoff, max 20.")
+        ] = None,
     ) -> dict[str, Any]:
         """Create or update the single session handoff for this project.
 
@@ -212,10 +277,28 @@ def build_server(vault, project, client):
     @server.tool(annotations=Write, structured_output=True)
     @_guard
     def task_update(
-        content: Annotated[str, Field(min_length=1, max_length=10000, description="Task description, up to 10000 characters. No secrets or patient identifiers.")],
-        status: Annotated[Literal["todo", "doing", "done", "dropped"], Field(description="Task status: todo, doing, done or dropped.")] = "todo",
-        id: Annotated[str | None, Field(description="Existing task ID from task_list to update. Omit to create a new task.")] = None,
-        expected_revision: Annotated[int, Field(description="Current revision of the task being updated, from task_list. Mismatches fail with revision_conflict. Ignored when creating.")] = 0,
+        content: Annotated[
+            str,
+            Field(
+                min_length=1,
+                max_length=10000,
+                description="Task description, up to 10000 characters. No secrets or patient identifiers.",
+            ),
+        ],
+        status: Annotated[
+            Literal["todo", "doing", "done", "dropped"],
+            Field(description="Task status: todo, doing, done or dropped."),
+        ] = "todo",
+        id: Annotated[
+            str | None,
+            Field(description="Existing task ID from task_list to update. Omit to create a new task."),
+        ] = None,
+        expected_revision: Annotated[
+            int,
+            Field(
+                description="Current revision of the task being updated, from task_list. Mismatches fail with revision_conflict. Ignored when creating."
+            ),
+        ] = 0,
     ) -> dict[str, Any]:
         """Create a shared task or update an existing task's content and status.
 
