@@ -4,6 +4,7 @@
 
 [![Tests](https://github.com/zeyadelshreef99/local-memory-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/zeyadelshreef99/local-memory-bridge/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Glama](https://glama.ai/mcp/servers/zeyadelshreef99/local-memory-bridge/badge)](https://glama.ai/mcp/servers/zeyadelshreef99/local-memory-bridge)
 
 **Windows prerelease · Python 3.12+ · MIT.** Installed-app tool calls still need individual verification; protocol tests do not prove native integration in every application.
 
