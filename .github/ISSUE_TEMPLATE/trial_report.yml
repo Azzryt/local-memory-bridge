@@ -1,0 +1,52 @@
+name: Windows trial report
+description: Tell us whether the first synthetic trial worked and where you got stuck
+title: "[Trial]: "
+labels: [trial-feedback]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying Local Memory Bridge. Use synthetic examples. Remove personal paths, conversation text, credentials and medical data. Report security findings using SECURITY.md.
+  - type: input
+    id: versions
+    attributes:
+      label: Windows, Python and Local Memory Bridge versions
+      placeholder: Windows 11, Python 3.14, Local Memory Bridge 0.1.0rc1
+    validations:
+      required: true
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Installation method
+      options:
+        - Source checkout and bootstrap
+        - GitHub release wheel
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Did the synthetic demo print its final PASS line?
+      options:
+        - "Yes"
+        - "No"
+        - Could not install
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: What worked or blocked you?
+      description: Include the step and a minimal synthetic reproduction; sanitized error text is optional.
+    validations:
+      required: true
+  - type: dropdown
+    id: next-client
+    attributes:
+      label: Which workflow did you want to try next?
+      options:
+        - CLI only
+        - Codex
+        - Claude Code
+        - Google Antigravity
+        - Another MCP client

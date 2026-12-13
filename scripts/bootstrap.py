@@ -5,9 +5,9 @@ import subprocess
 import sys
 
 root = Path(__file__).resolve().parents[1]
-runtime = Path(r"C:\Users\zeyad\AppData\Local\Python\pythoncore-3.14-64\python.exe")
-if not runtime.exists():
-    runtime = Path(sys.executable)
+if sys.version_info < (3, 12):
+    raise SystemExit("Python 3.12 or newer is required. Run this script with that Python interpreter.")
+runtime = Path(sys.executable)
 venv_python = root / ".venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 if not venv_python.exists():
     subprocess.run([str(runtime), "-m", "venv", str(root / ".venv")], check=True)

@@ -1,5 +1,39 @@
 # Local Memory Bridge
 
+**Keep project decisions available when you switch coding assistants.** Save explicit notes, tasks and handoffs in one local encrypted vault and retrieve them through MCP.
+
+[![Tests](https://github.com/zeyadelshreef99/local-memory-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/zeyadelshreef99/local-memory-bridge/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+**Windows prerelease · Python 3.12+ · MIT.** Installed-app tool calls still need individual verification; protocol tests do not prove native integration in every application.
+
+![Actual Windows CLI demo: initialize, save, recall and check project isolation](docs/demo.gif)
+
+The animation renders output from a real run of the shipped CLI with synthetic data. It is not a recording of Codex, Claude Code or Antigravity. [Run evidence](docs/demo-run.json) · [Reproduce it](docs/WINDOWS_TRIAL.md)
+
+## Try it on Windows
+
+In PowerShell, using Python 3.12 or newer:
+
+```powershell
+git clone https://github.com/zeyadelshreef99/local-memory-bridge.git
+cd local-memory-bridge
+python scripts/bootstrap.py
+python scripts/run.py local_memory_bridge.demo
+```
+
+The demo creates a temporary vault, saves one synthetic decision, retrieves it in another process, checks that another project sees no records, and removes the temporary vault. It does not import history or change application settings.
+
+Prefer a built package? [Download the Windows prerelease](https://github.com/zeyadelshreef99/local-memory-bridge/releases/tag/v0.1.0rc1) and follow the [wheel installation guide](docs/WINDOWS_TRIAL.md#wheel-installation).
+
+## Help shape the first release
+
+Try the demo, then [share a trial report](https://github.com/zeyadelshreef99/local-memory-bridge/issues/new?template=trial_report.yml). Tell us whether it worked, where you got stuck, and which workflow you wanted to use. Reports with unsuccessful installation are useful too. Use synthetic examples in public reports.
+
+Code and documentation contributions are welcome: [contribution guide](CONTRIBUTING.md). The project is [listed in Awesome MCP Servers](https://github.com/Sagargupta16/awesome-mcp-servers#ai--ml).
+
+## How it works
+
 Independent local memory for Codex, Claude Code and Google Antigravity. Windows is the supported production platform. Each MCP stdio process shares one encrypted vault and a fixed project scope. No model API key, embedding service, network listener or background service is required.
 
 This is a local prerelease. Three-process protocol tests are separate from confirming a tool call in each installed application. See `docs/implementation-progress.md` for exact evidence and connection status.
@@ -97,3 +131,9 @@ Storage/indexing run locally. Snippets retrieved by hosted assistants may be sen
 Limits: 100,000 characters per record; 512 MiB per input/decompressed file; 1,000 selected files/2 GiB per preview batch; bounded MCP results. Partial, corrupt and over-limit inputs fail explicitly.
 
 Tests/CI use synthetic fixtures only. Local runtime/build/stdio/benchmark evidence lives in `docs/`. CI is configured for Windows/Linux Python 3.12–3.14; remote runs are not claimed before publication. Linux tests inject fixture keys explicitly; production key handling remains Windows-only.
+
+## Package distribution
+
+GitHub release assets are the first distribution channel. PyPI and the official MCP Registry are not yet claimed as published. See the [publishing checklist](docs/PUBLISHING.md) for remaining account setup and verification.
+
+<!-- mcp-name: io.github.zeyadelshreef99/local-memory-bridge -->
