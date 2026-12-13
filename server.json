@@ -1,0 +1,55 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+  "name": "io.github.zeyadelshreef99/local-memory-bridge",
+  "description": "Encrypted local project memory shared by Codex, Claude Code and Google Antigravity via MCP, with history import, secret redaction and Arabic/English search.",
+  "repository": {
+    "url": "https://github.com/zeyadelshreef99/local-memory-bridge",
+    "source": "github"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "local-memory-bridge",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "--project",
+          "isRequired": true
+        },
+        {
+          "type": "positional",
+          "value": "shared",
+          "isRequired": true
+        },
+        {
+          "type": "positional",
+          "value": "serve",
+          "isRequired": true
+        },
+        {
+          "type": "positional",
+          "value": "--client",
+          "isRequired": true
+        },
+        {
+          "type": "positional",
+          "value": "claude",
+          "isRequired": true
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "LMB_VAULT_KEY",
+          "description": "Base64-encoded 32-byte vault key. Required on non-Windows; on Windows the key is wrapped with DPAPI and this variable is ignored.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
