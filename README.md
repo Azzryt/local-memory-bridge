@@ -41,6 +41,13 @@ This is a local prerelease. Three-process protocol tests are separate from confi
 
 ## Install and initialize
 
+Fastest install from PyPI (Python 3.12+):
+```
+pip install local-memory-bridge
+lmb --project shared init
+```
+Or run without installing: `uvx local-memory-bridge --project shared serve --client claude`
+
 From this checkout in PowerShell:
 
 ```powershell
