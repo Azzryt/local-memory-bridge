@@ -1,5 +1,17 @@
-"""Windows current-user DPAPI. No plaintext key file or non-Windows fallback."""
+"""Vault key handling.
 
+On Windows the random vault key is wrapped with current-user DPAPI and
+stored as ``vault.key``; there is no plaintext key file.
+
+On non-Windows platforms DPAPI does not exist, so the key must be supplied
+explicitly through the ``LMB_VAULT_KEY`` environment variable (base64,
+exactly 32 bytes). This is an explicit opt-in: whoever can read the
+process environment can read the vault, which is weaker than DPAPI.
+Without the variable, non-Windows startup still refuses to run.
+"""
+
+import base64
+import binascii
 import ctypes
 from ctypes import wintypes
 import os
@@ -93,6 +105,25 @@ def restrict_directory(path: Path):
         path.chmod(0o700)
 
 
+ENV_KEY_VAR = "LMB_VAULT_KEY"
+
+
+def _env_key() -> bytes | None:
+    """Return the explicit non-Windows key, or None when not configured."""
+    if os.name == "nt":
+        return None
+    raw = os.environ.get(ENV_KEY_VAR, "").strip()
+    if not raw:
+        return None
+    try:
+        secret = base64.b64decode(raw, validate=True)
+    except (binascii.Error, ValueError):
+        raise VaultError("invalid_env_key_not_base64")
+    if len(secret) != 32:
+        raise VaultError("invalid_env_key_length")
+    return secret
+
+
 def install_key(vault: Path, secret: bytes):
     restrict_directory(vault)
     target = vault / "vault.key"
@@ -111,6 +142,11 @@ def install_key(vault: Path, secret: bytes):
 
 def load_key(vault: Path, create=False) -> bytes:
     vault = Path(vault)
+    env_secret = _env_key()
+    if env_secret is not None:
+        if create:
+            restrict_directory(vault)
+        return env_secret
     target = vault / "vault.key"
     if not target.exists():
         if not create or ((vault / "memory.db").exists() and not target.exists()):

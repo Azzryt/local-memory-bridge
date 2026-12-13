@@ -123,6 +123,26 @@ Forget removes the selected record, linked derivatives/history/index entries and
 
 Optional `watch --adapter ADAPTER --source PATH` polls only selected roots, without model calls. It runs in the foreground (30-second default; Ctrl+C stops it), never as an automatically installed service/task.
 
+## Running on Linux / in a container (explicit opt-in)
+
+Windows with a DPAPI-wrapped key is the supported production platform. On
+non-Windows systems there is no DPAPI, so the vault key must be supplied
+explicitly through the `LMB_VAULT_KEY` environment variable (base64,
+exactly 32 bytes):
+
+```bash
+export LMB_VAULT_KEY="$(python3 -c 'import base64,os;print(base64.b64encode(os.urandom(32)).decode())')"
+lmb --project shared init
+lmb --project shared serve --client claude
+```
+
+This is weaker than DPAPI: whoever can read the process environment can
+read the vault. Keep the key in a secret manager, never commit it, and
+back it up — losing it makes the vault unrecoverable. Without the
+variable, non-Windows startup still refuses to run. A `Dockerfile` is
+included for container/Glama deployment; it requires `LMB_VAULT_KEY` from
+the deployer and has no default key.
+
 ## Privacy and limits
 
 AES-256-GCM encrypts payloads/metadata; independently derived HMAC keys index words/scopes. Persistent DB indexes, WAL and checkpoints contain no plaintext snippets/search terms. Keyed indexes reveal repeated-token equality/association, sizes and activity. This does not protect against same-user malware, OS paging, original app logs or another client's logging.
