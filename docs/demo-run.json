@@ -1,0 +1,75 @@
+{
+  "version": "0.1.0rc1",
+  "platform": "Windows",
+  "mode": "real CLI subprocesses; not installed-app integration evidence",
+  "synthetic_only": true,
+  "temporary_vault_removed": true,
+  "steps": [
+    {
+      "title": "Initialize a fresh encrypted vault",
+      "project": "synthetic-demo",
+      "arguments": [
+        "init"
+      ],
+      "result": {
+        "network_listener": false,
+        "quarantined": 0,
+        "records": 0,
+        "schema": 2,
+        "search": "whole-word"
+      }
+    },
+    {
+      "title": "Save a synthetic project decision",
+      "project": "synthetic-demo",
+      "arguments": [
+        "save",
+        "--kind",
+        "decision"
+      ],
+      "result": {
+        "id": "b6e6574e-d436-4fff-97b6-13d1f658a0bf",
+        "quarantined": false,
+        "revision": 1
+      }
+    },
+    {
+      "title": "Recall it in a new CLI process",
+      "project": "synthetic-demo",
+      "arguments": [
+        "search",
+        "cobalt"
+      ],
+      "result": {
+        "records": [
+          {
+            "client": "cli",
+            "content": "Use cobalt for the synthetic demo interface",
+            "content_length": 43,
+            "created_at": "2026-12-13T11:07:50.596518+00:00",
+            "evidence_ids": [],
+            "id": "b6e6574e-d436-4fff-97b6-13d1f658a0bf",
+            "kind": "decision",
+            "meta": {},
+            "project": "synthetic-demo",
+            "quarantined": false,
+            "revision": 1,
+            "status": "proposed",
+            "supersedes": null
+          }
+        ]
+      }
+    },
+    {
+      "title": "Check a different project scope",
+      "project": "other-demo",
+      "arguments": [
+        "search",
+        "cobalt"
+      ],
+      "result": {
+        "records": []
+      }
+    }
+  ]
+}
