@@ -1,13 +1,44 @@
 # Local Memory Bridge
 
-**Keep project decisions available when you switch coding assistants.** Save explicit notes, tasks and handoffs in one local encrypted vault and retrieve them through MCP.
+**Your coding assistants forget. This gives them one shared memory.**
+Decisions, tasks and handoffs you save in Claude Code are searchable in Codex
+and Antigravity — stored in one encrypted vault on your own machine, served
+over MCP. No cloud, no API key, no background service.
 
 [![Tests](https://github.com/zeyadelshreef99/local-memory-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/zeyadelshreef99/local-memory-bridge/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/local-memory-bridge)](https://pypi.org/project/local-memory-bridge/)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Glama](https://glama.ai/mcp/servers/zeyadelshreef99/local-memory-bridge/badge)](https://glama.ai/mcp/servers/zeyadelshreef99/local-memory-bridge)
 [![Local Memory Bridge MCP server](https://mcprush.com/badge/local-memory-bridge-mcp/card.svg)](https://mcprush.com/to/local-memory-bridge-mcp?ref=badge)
 
-**Windows prerelease · Python 3.12+ · MIT.** Installed-app tool calls still need individual verification; protocol tests do not prove native integration in every application.
+## Install in 60 seconds
+
+Windows (supported platform, Python 3.12+):
+
+```powershell
+pip install local-memory-bridge
+lmb --project shared init
+claude mcp add --scope user local-memory-bridge -- uvx local-memory-bridge --project shared serve --client claude
+```
+
+That's it — restart Claude Code and ask it to save a decision, then search for
+it from another client. Codex, Antigravity, Cursor, VS Code, Cline and Claude
+Desktop configs: see [llms-install.md](llms-install.md) (also written so your
+AI agent can install it for you).
+
+Linux/macOS: supported as explicit opt-in with a self-managed
+`LMB_VAULT_KEY` — read the [non-Windows section](#running-on-linux--in-a-container-explicit-opt-in)
+before installing; the key handling is weaker than Windows DPAPI by design
+trade-off, and losing the key loses the vault.
+
+**Status:** alpha/prerelease (0.1.2), MIT. Listed in the
+[Official MCP Registry](https://registry.modelcontextprotocol.io/) as
+`io.github.zeyadelshreef99/local-memory-bridge`, on
+[Glama](https://glama.ai/mcp/servers/zeyadelshreef99/local-memory-bridge)
+(Discovery 83%, Tool Definition Quality A) and
+[mcprush](https://mcprush.com/zeyadelshreef99/local-memory-bridge-mcp)
+(grade A). Installed-app tool calls are still being verified per client;
+protocol tests are not claimed as native-integration proof.
 
 ![Actual Windows CLI demo: initialize, save, recall and check project isolation](docs/demo.gif)
 
@@ -32,7 +63,7 @@ Prefer a built package? [Download the Windows prerelease](https://github.com/zey
 
 Try the demo, then [share a trial report](https://github.com/zeyadelshreef99/local-memory-bridge/issues/new?template=trial_report.yml). Tell us whether it worked, where you got stuck, and which workflow you wanted to use. Reports with unsuccessful installation are useful too. Use synthetic examples in public reports.
 
-Code and documentation contributions are welcome: [contribution guide](CONTRIBUTING.md). The project is [listed in Awesome MCP Servers](https://github.com/Sagargupta16/awesome-mcp-servers#ai--ml).
+Code and documentation contributions are welcome: [contribution guide](CONTRIBUTING.md). Trial reports — including failed installs — are the most useful contribution right now.
 
 ## How it works
 
@@ -163,6 +194,12 @@ Tests/CI use synthetic fixtures only. Local runtime/build/stdio/benchmark eviden
 
 ## Package distribution
 
-GitHub release assets are the first distribution channel. PyPI and the official MCP Registry are not yet claimed as published. See the [publishing checklist](docs/PUBLISHING.md) for remaining account setup and verification.
+- **PyPI:** [`local-memory-bridge`](https://pypi.org/project/local-memory-bridge/)
+  (`pip install local-memory-bridge`, or run via `uvx local-memory-bridge`).
+- **Official MCP Registry:** `io.github.zeyadelshreef99/local-memory-bridge`.
+- **Directories:** [Glama](https://glama.ai/mcp/servers/zeyadelshreef99/local-memory-bridge) ·
+  [mcprush](https://mcprush.com/zeyadelshreef99/local-memory-bridge-mcp)
+- **From source / Windows prerelease assets:** see
+  [docs/WINDOWS_TRIAL.md](docs/WINDOWS_TRIAL.md).
 
 <!-- mcp-name: io.github.zeyadelshreef99/local-memory-bridge -->
