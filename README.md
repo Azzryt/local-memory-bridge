@@ -90,6 +90,35 @@ python scripts/run.py test
 
 Default storage: `%LOCALAPPDATA%\LocalMemoryBridge`. The random vault key is wrapped with current-user Windows DPAPI. Initialize and run clients under the same Windows account. Missing keys are never silently replaced. Use `--vault PATH` for another location; keep live vaults outside Git and shared/synced project folders.
 
+## Which clients?
+
+| Client | How | `--client` label |
+|---|---|---|
+| Claude Code | `claude mcp add` one-liner above | `claude` |
+| Codex | `codex mcp add` / `~/.codex/config.toml` | `codex` |
+| Antigravity | `~/.gemini/config/mcp_config.json` | `antigravity` |
+| Claude Desktop | `claude_desktop_config.json` | `claude` |
+| Cursor | `~/.cursor/mcp.json` | `claude` (label only) |
+| VS Code (Copilot) | `.vscode/mcp.json` | `claude` (label only) |
+| Cline | Configure MCP Servers | `claude` (label only) |
+
+Full copy-paste config for each: [llms-install.md](llms-install.md).
+`--client` is a provenance label stored on records; it currently accepts only
+`codex`, `claude`, `antigravity`, so other clients' records are labelled
+`claude` until a release adds more labels. Every client sharing memory must
+use the same `--project` scope, the same vault, and (on Windows) the same
+user account.
+
+### The 30-second use case
+
+1. In Claude Code: "Save this decision: we dropped Redis for session caching
+      because ops can't run another service; revisit if we pass 10k sessions."
+2. Switch to Codex next day: "Why aren't we using Redis for sessions?"
+      → it searches the vault and answers from the saved decision instead of
+      re-proposing Redis.
+3. Handoffs work the same way: `handoff_write` in one client, `handoff_read`
+      in the next, with tasks tracked via `task_list` / `task_update`.
+
 ## Connect clients
 
 ```powershell

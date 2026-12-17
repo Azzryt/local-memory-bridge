@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "local-memory-bridge": {
+      "command": "uvx",
+      "args": ["local-memory-bridge", "--project", "shared", "serve", "--client", "claude"]
+    }
+  }
+}
