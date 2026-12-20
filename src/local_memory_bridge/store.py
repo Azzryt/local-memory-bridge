@@ -36,7 +36,9 @@ def validate_layout(db):
 def normalize(text):
     text = unicodedata.normalize("NFKC", text).casefold()
     text = "".join(c for c in text if not unicodedata.combining(c) and c != "ـ")
-    return text.translate(str.maketrans("أإآى", "اااي"))
+    # The hamza forms of alef, alef maqsura and ta marbuta are written both ways in the same
+    # text, so a word is matched whichever spelling the writer used.
+    return text.translate(str.maketrans("أإآىة", "ااايه"))
 
 
 def tokens(text):
