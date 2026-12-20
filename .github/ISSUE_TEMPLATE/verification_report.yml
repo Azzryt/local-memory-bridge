@@ -1,0 +1,83 @@
+name: Installed-client verification report
+description: Report a successful or failed synthetic verification with an installed MCP client
+title: "[Verification]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing Local Memory Bridge. Success and failure reports are both welcome. Use synthetic prompts and data only. Do not include real histories, vaults, keys, client configuration, exported notes, patient data, credentials, or private paths. Use SECURITY.md for private security reports.
+  - type: input
+    id: client
+    attributes:
+      label: MCP client and version
+      placeholder: Claude Code 1.x, Codex 0.x, or Antigravity 1.x
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and version
+      placeholder: Windows 11
+    validations:
+      required: true
+  - type: input
+    id: python_package
+    attributes:
+      label: Python and Local Memory Bridge versions
+      placeholder: Python 3.12.x; local-memory-bridge 0.1.2
+    validations:
+      required: true
+  - type: textarea
+    id: synthetic_prompt
+    attributes:
+      label: Synthetic prompt used
+      description: Provide the non-sensitive test prompt, not real conversation content.
+      placeholder: Save this synthetic decision: use SQLite for the demo.
+    validations:
+      required: true
+  - type: textarea
+    id: observed_tools
+    attributes:
+      label: Observed tool names and results
+      description: List tool names called and summarize their results. Remove private data.
+      placeholder: |
+        memory_save — returned success
+        memory_search — found the synthetic decision
+    validations:
+      required: true
+  - type: dropdown
+    id: reload_needed
+    attributes:
+      label: Was a reload or restart needed?
+      options:
+        - "No"
+        - "Yes, reload MCP servers"
+        - "Yes, restart the client"
+        - "Not tested"
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Verification outcome
+      description: Choose the result you actually observed. A failed or incomplete attempt is useful feedback.
+      options:
+        - Success — the expected tool behavior was observed
+        - Failure — the expected behavior was not observed
+        - Incomplete — unable to finish verification
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened?
+      description: Include steps, expected versus observed behavior, and sanitized error messages if useful. Failure reports are welcome.
+    validations:
+      required: true
+  - type: checkboxes
+    id: sanitization
+    attributes:
+      label: Data safety confirmation
+      options:
+        - label: I confirm this report uses synthetic data only and contains no real vaults, keys, histories, client configuration, exported notes, patient data, credentials, or other private information.
+          required: true
