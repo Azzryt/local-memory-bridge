@@ -195,8 +195,14 @@ Optional `watch --adapter ADAPTER --source PATH` polls only selected roots, with
 
 Windows with a DPAPI-wrapped key is the supported production platform. On
 non-Windows systems there is no DPAPI, so the vault key must be supplied
-explicitly through the `LMB_VAULT_KEY` environment variable (base64,
-exactly 32 bytes):
+explicitly through the `LMB_VAULT_KEY` environment variable: **standard
+base64, exactly 32 bytes once decoded.**
+
+"Standard base64" means the `+`, `/` and `=` alphabet. A urlsafe key (the
+`-`/`_` alphabet, which some generators and secret managers emit by default)
+is not accepted: it fails the standard decoder and is rejected with
+`invalid_env_key_not_base64`, which names what is expected. The one-liner
+below uses the standard encoder:
 
 ```bash
 export LMB_VAULT_KEY="$(python3 -c 'import base64,os;print(base64.b64encode(os.urandom(32)).decode())')"

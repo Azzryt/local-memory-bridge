@@ -4,10 +4,13 @@ On Windows the random vault key is wrapped with current-user DPAPI and
 stored as ``vault.key``; there is no plaintext key file.
 
 On non-Windows platforms DPAPI does not exist, so the key must be supplied
-explicitly through the ``LMB_VAULT_KEY`` environment variable (base64,
-exactly 32 bytes). This is an explicit opt-in: whoever can read the
-process environment can read the vault, which is weaker than DPAPI.
-Without the variable, non-Windows startup still refuses to run.
+explicitly through the ``LMB_VAULT_KEY`` environment variable (standard
+base64, exactly 32 bytes once decoded). Standard base64 means the ``+``,
+``/`` and ``=`` alphabet, not the urlsafe ``-``/``_`` one: a urlsafe key is
+rejected with ``invalid_env_key_not_base64``. This is an explicit opt-in:
+whoever can read the process environment can read the vault, which is
+weaker than DPAPI. Without the variable, non-Windows startup still refuses
+to run.
 """
 
 import base64
@@ -118,7 +121,10 @@ def _env_key() -> bytes | None:
     try:
         secret = base64.b64decode(raw, validate=True)
     except (binascii.Error, ValueError):
-        raise VaultError("invalid_env_key_not_base64")
+        raise VaultError(
+            "invalid_env_key_not_base64: expected standard base64 of 32 bytes, "
+            "with + and / and padding (a urlsafe key with - and _ is rejected)"
+        )
     if len(secret) != 32:
         raise VaultError("invalid_env_key_length")
     return secret
