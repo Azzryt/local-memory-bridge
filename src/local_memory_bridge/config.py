@@ -6,6 +6,8 @@ import sys
 
 from .errors import VaultError
 
+CLIENT_LABELS = ("codex", "claude", "antigravity", "cursor", "vscode", "cline", "claude-desktop")
+
 RULES = """# Shared local memory
 
 At task start, read the current handoff and search for relevant past decisions.
