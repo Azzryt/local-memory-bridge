@@ -8,6 +8,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
+from .config import CLIENT_LABELS
 from .errors import VaultError
 from .imports import sanitize
 
@@ -60,7 +61,7 @@ def _bounded(records):
 
 def build_server(vault, project, client):
     vault.scope(project)  # Validate configuration at startup, not from tool input.
-    if client not in {"codex", "claude", "antigravity", "test"}:
+    if client != "test" and client not in CLIENT_LABELS:
         raise VaultError("invalid_client")
     server = FastMCP(
         "Local Memory Bridge",

@@ -99,15 +99,14 @@ Default storage: `%LOCALAPPDATA%\LocalMemoryBridge`. The random vault key is wra
 | Claude Code | `claude mcp add` one-liner above | `claude` |
 | Codex | `codex mcp add` / `~/.codex/config.toml` | `codex` |
 | Antigravity | `~/.gemini/config/mcp_config.json` | `antigravity` |
-| Claude Desktop | `claude_desktop_config.json` | `claude` |
-| Cursor | `~/.cursor/mcp.json` | `claude` (label only) |
-| VS Code (Copilot) | `.vscode/mcp.json` | `claude` (label only) |
-| Cline | Configure MCP Servers | `claude` (label only) |
+| Claude Desktop | `claude_desktop_config.json` | `claude-desktop` |
+| Cursor | `~/.cursor/mcp.json` | `cursor` |
+| VS Code (Copilot) | `.vscode/mcp.json` | `vscode` |
+| Cline | Configure MCP Servers | `cline` |
 
 Full copy-paste config for each: [llms-install.md](llms-install.md).
-`--client` is a provenance label stored on records; it currently accepts only
-`codex`, `claude`, `antigravity`, so other clients' records are labelled
-`claude` until a release adds more labels. Every client sharing memory must
+`--client` is a provenance label stored on records; changing it affects new records only.
+Check `lmb serve --help` for the labels your installed version accepts. Every client sharing memory must
 use the same `--project` scope, the same vault, and (on Windows) the same
 user account.
 

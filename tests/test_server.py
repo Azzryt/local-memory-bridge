@@ -1,8 +1,10 @@
+import base64
 from contextlib import AsyncExitStack
 from functools import wraps
 from datetime import timedelta
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -47,6 +49,48 @@ class ProtocolTests(unittest.IsolatedAsyncioTestCase):
 
     async def call(self, who, name, **args):
         return data(await self.sessions[who].call_tool(name, args))
+
+    async def test_new_client_provenance_round_trips_through_serve(self):
+        for label in ("cursor", "vscode", "cline", "claude-desktop"):
+            with self.subTest(client=label):
+                params = StdioServerParameters(
+                    command=sys.executable,
+                    args=[
+                        "-m",
+                        "local_memory_bridge.cli",
+                        "--vault",
+                        str(self.root),
+                        "serve",
+                        "--client",
+                        label,
+                    ],
+                    env={"LMB_VAULT_KEY": base64.b64encode(b"x" * 32).decode()},
+                )
+                async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
+                    await session.initialize()
+                    saved = data(await session.call_tool("memory_save", {"content": f"fixture {label}"}))
+                    result = data(await session.call_tool("memory_search", {"query": label}))
+                    record = next(row for row in result["records"] if row["id"] == saved["id"])
+                    self.assertEqual(record["source"]["client"], label)
+
+    def test_serve_rejects_unknown_client(self):
+        run = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "local_memory_bridge.cli",
+                "--vault",
+                str(self.root),
+                "serve",
+                "--client",
+                "unknown-client",
+            ],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(run.returncode, 2)
+        self.assertIn("invalid choice: 'unknown-client'", run.stderr)
 
     @clients
     async def test_three_process_save_search_handoff_and_stale_conflict(self):

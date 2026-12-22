@@ -99,8 +99,8 @@ different, isolated memory by design.
 **Fix:** compare the registration of both clients: same `--project` value,
 same `--vault` path (or both on the default), same Windows account. Note
 that `--client` is only a provenance label stored on records — a different
-label does not isolate records, and it currently accepts only `codex`,
-`claude`, and `antigravity`.
+label does not isolate records. Run `lmb serve --help` to see which labels
+your installed version accepts.
 
 ## What to include in a bug report
 

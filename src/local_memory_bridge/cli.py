@@ -10,6 +10,7 @@ import sys
 import time
 
 from . import __version__
+from .config import CLIENT_LABELS
 from .adapters import ADAPTER_VERSION, AdapterError, read_messages
 
 
@@ -147,7 +148,7 @@ def main(argv=None):
     )
     command.add_argument("--output", required=True, type=Path)
     command = commands.add_parser("serve", help="Run the fixed-project MCP stdio server")
-    command.add_argument("--client", choices=("codex", "claude", "antigravity"), required=True)
+    command.add_argument("--client", choices=CLIENT_LABELS, required=True)
     args = parser.parse_args(argv)
     code = 0
     try:

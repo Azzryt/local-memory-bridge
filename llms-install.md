@@ -33,10 +33,10 @@ No cloud service, no model API key, no network listener.
   - never commit a config file containing the key to Git.
 - Default vault location on Windows: `%LOCALAPPDATA%\LocalMemoryBridge`.
   Keep live vaults outside Git and outside synced/shared project folders.
-- `--client` accepts only `codex`, `claude`, or `antigravity`. It is a
-  provenance label stored on records. For Cursor, VS Code, Cline and Claude
-  Desktop use `--client claude` until a release adds more labels, and tell the
-  user records saved from those clients will be labelled `claude`.
+- `--client` identifies the writer of new records. Use the label shown for
+  each client below. Check `lmb serve --help` in the installed version: if
+  it only lists `codex`, `claude` and `antigravity`, its fallback for Cursor,
+  VS Code, Cline and Claude Desktop is `claude`, which records them as Claude.
 
 ## Step 1 — install and initialize (once)
 
@@ -91,7 +91,7 @@ then fully quit and reopen Claude Desktop:
   "mcpServers": {
     "local-memory-bridge": {
       "command": "uvx",
-      "args": ["local-memory-bridge", "--project", "shared", "serve", "--client", "claude"]
+      "args": ["local-memory-bridge", "--project", "shared", "serve", "--client", "claude-desktop"]
     }
   }
 }
@@ -121,7 +121,7 @@ then enable the server in Cursor's MCP settings:
   "mcpServers": {
     "local-memory-bridge": {
       "command": "uvx",
-      "args": ["local-memory-bridge", "--project", "shared", "serve", "--client", "claude"]
+      "args": ["local-memory-bridge", "--project", "shared", "serve", "--client", "cursor"]
     }
   }
 }
@@ -138,7 +138,7 @@ the top-level key `servers`, not `mcpServers`):
     "local-memory-bridge": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["local-memory-bridge", "--project", "shared", "serve", "--client", "claude"]
+      "args": ["local-memory-bridge", "--project", "shared", "serve", "--client", "vscode"]
     }
   }
 }
@@ -159,7 +159,7 @@ In Cline: **MCP Servers icon → Configure → Configure MCP Servers**, then add
   "mcpServers": {
     "local-memory-bridge": {
       "command": "uvx",
-      "args": ["local-memory-bridge", "--project", "shared", "serve", "--client", "claude"],
+      "args": ["local-memory-bridge", "--project", "shared", "serve", "--client", "cline"],
       "disabled": false
     }
   }
