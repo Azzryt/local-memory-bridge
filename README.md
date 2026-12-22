@@ -31,6 +31,8 @@ Linux/macOS: supported as explicit opt-in with a self-managed
 before installing; the key handling is weaker than Windows DPAPI by design
 trade-off, and losing the key loses the vault.
 
+Something not working? See the [troubleshooting guide](docs/TROUBLESHOOTING.md).
+
 **Status:** alpha/prerelease (0.1.2), MIT. Listed in the
 [Official MCP Registry](https://registry.modelcontextprotocol.io/) as
 `io.github.zeyadelshreef99/local-memory-bridge`, on
