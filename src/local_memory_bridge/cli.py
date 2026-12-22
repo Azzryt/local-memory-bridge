@@ -139,6 +139,10 @@ def main(argv=None):
     command.add_argument("--output", required=True, type=Path)
     command.add_argument("--include-quarantine", action="store_true")
     command = commands.add_parser(
+        "import-export", help="Import records from a PLAINTEXT export file into the selected project"
+    )
+    command.add_argument("source", type=Path)
+    command = commands.add_parser(
         "config", help="Generate client snippets without editing application settings"
     )
     command.add_argument("--output", required=True, type=Path)
@@ -218,6 +222,10 @@ def main(argv=None):
                             vault, args.project, args.output, args.include_quarantine
                         )
                     }
+                elif args.command == "import-export":
+                    from .admin import import_plaintext
+
+                    result = import_plaintext(vault, args.project, args.source)
     except (VaultError, AdapterError) as exc:
         result, code = {"error": str(exc)}, 2
     except OSError:

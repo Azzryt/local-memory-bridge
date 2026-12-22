@@ -189,7 +189,17 @@ Portable backups use interactive passwords (12+ characters), standard scrypt and
 
 Draft schema v1 stores migrate transactionally to v2, after an encrypted `pre-v2-*.backup`. Newer unsupported schemas refuse writes. V2 authenticates quarantine state as well as record contents/metadata.
 
-Forget removes the selected record, linked derivatives/history/index entries and creates a keyed tombstone against re-import. It cannot identify unlinked semantic copies. Original histories, previous exports/backups and physical SSD remnants are not erased. `export --output NEW_FILE` is explicitly PLAINTEXT; it excludes internal previews/quarantine unless requested and refuses overwrites.
+Forget removes the selected record, linked derivatives/history/index entries and creates a keyed tombstone against re-import. It cannot identify unlinked semantic copies. Original histories, previous exports/backups and physical SSD remnants are not erased.
+
+**Plaintext warning** — `export --output NEW_FILE` writes unencrypted JSONL. Keep it out of Git and synced folders and delete it when done. Use password-encrypted `backup` and `restore` for a full vault transfer. Exports never include internal import plans. They exclude quarantined records unless you pass `--include-quarantine` and refuse to overwrite a file.
+
+Load an export into an initialized vault and choose the destination project with `--project`.
+
+```powershell
+.\.venv\Scripts\lmb.exe --project shared import-export "D:/chosen-source/export.jsonl"
+```
+
+The import is atomic. Malformed or unsupported files leave the vault unchanged. Repeating an import skips duplicates. Quarantined records stay quarantined. References (`evidence_ids` and `supersedes`) are restored only when the referenced record is already visible. The command prints counts only (`imported`, `skipped_duplicate`, `quarantined` and `forgotten`).
 
 Optional `watch --adapter ADAPTER --source PATH` polls only selected roots, without model calls. It runs in the foreground (30-second default; Ctrl+C stops it), never as an automatically installed service/task.
 

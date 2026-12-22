@@ -15,6 +15,19 @@ from .locking import startup_lock
 
 SCHEMA = 2
 KINDS = {"note", "decision", "preference", "conversation", "task", "handoff", "import_plan"}
+STATUSES = {"proposed", "historical", "todo", "doing", "done", "dropped", "user-confirmed"}
+
+
+def valid_timestamp(value):
+    if not isinstance(value, str) or not value or value != value.strip() or len(value) > 64:
+        return False
+    if "T" not in value and "t" not in value and " " not in value:
+        return False
+    try:
+        datetime.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
 
 
 def validate_layout(db):
@@ -199,9 +212,15 @@ class Vault:
         evidence_ids=None,
         supersedes=None,
         meta=None,
+        created_at=None,
+        status=None,
     ):
         if kind not in KINDS or not isinstance(content, str) or not content.strip() or len(content) > 100000:
             raise VaultError("invalid_record")
+        if created_at is not None and not valid_timestamp(created_at):
+            raise VaultError("invalid_record")
+        if status is not None and status not in STATUSES:
+            raise VaultError("invalid_status")
         scope = self.scope(project)
         rid = str(uuid.uuid4())
         evidence = list(dict.fromkeys([*(evidence_ids or []), *([supersedes] if supersedes else [])]))
@@ -223,11 +242,15 @@ class Vault:
                 "content": content,
                 "kind": kind,
                 "client": client,
-                "status": "historical" if kind == "conversation" else "proposed",
+                "status": (
+                    status if status is not None else ("historical" if kind == "conversation" else "proposed")
+                ),
                 "evidence_ids": evidence,
                 "supersedes": supersedes,
                 "meta": meta or {},
-                "created_at": datetime.now(timezone.utc).isoformat(),
+                "created_at": created_at
+                if created_at is not None
+                else datetime.now(timezone.utc).isoformat(),
                 "quarantined": bool(quarantine),
             }
             if len(json.dumps(record).encode()) > 1024 * 1024:
