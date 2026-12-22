@@ -132,3 +132,46 @@ class VaultTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SearchFallbackTests(unittest.TestCase):
+    """A strict whole-word AND miss falls back to a relaxed, clearly marked match."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.v = Vault(Path(self.tmp.name), os.urandom(32))
+
+    def tearDown(self):
+        self.v.close()
+        self.tmp.cleanup()
+
+    def test_strict_hit_is_unchanged_and_never_mixes_with_relaxed_results(self):
+        wanted = self.v.save("p", "SQLite for the demo cache layer", kind="decision")
+        self.v.save("p", "demo notes", kind="note")
+        results = self.v.search("p", "demo cache layer")
+        self.assertEqual([r["id"] for r in results], [wanted["id"]])
+        self.assertNotIn("match", results[0], "a strict hit carries no fallback marker")
+        self.assertNotIn("matched_terms", results[0])
+
+    def test_strict_miss_falls_back_and_marks_the_result(self):
+        record = self.v.save("p", "SQLite for the demo cache", kind="decision")
+        results = self.v.search("p", "demo cache layer")
+        self.assertEqual([r["id"] for r in results], [record["id"]])
+        self.assertEqual(results[0]["match"], "relaxed")
+        self.assertEqual(results[0]["matched_terms"], 2)
+        self.assertEqual(results[0]["query_terms"], 3)
+
+    def test_total_miss_returns_nothing(self):
+        self.v.save("p", "SQLite for the demo cache", kind="decision")
+        self.assertEqual(self.v.search("p", "unrelated words entirely"), [])
+
+    def test_relaxed_results_put_more_matching_terms_first(self):
+        one = self.v.save("p", "cache warming notes", kind="note")
+        two = self.v.save("p", "demo cache server", kind="note")
+        results = self.v.search("p", "demo cache layer")
+        self.assertEqual([r["id"] for r in results], [two["id"], one["id"]])
+        self.assertEqual([r["matched_terms"] for r in results], [2, 1])
+
+    def test_a_single_word_query_has_no_fallback(self):
+        self.v.save("p", "cache warming notes", kind="note")
+        self.assertEqual(self.v.search("p", "demo"), [])

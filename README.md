@@ -221,7 +221,7 @@ the deployer and has no default key.
 
 AES-256-GCM encrypts payloads/metadata; independently derived HMAC keys index words/scopes. Persistent DB indexes, WAL and checkpoints contain no plaintext snippets/search terms. Keyed indexes reveal repeated-token equality/association, sizes and activity. This does not protect against same-user malware, OS paging, original app logs or another client's logging.
 
-Storage/indexing run locally. Snippets retrieved by hosted assistants may be sent to their providers. Search is normalized Arabic/English whole-word AND search, without semantic/fuzzy matching.
+Storage/indexing run locally. Snippets retrieved by hosted assistants may be sent to their providers. Search is normalized Arabic/English whole-word AND search, without semantic/fuzzy matching. When the strict AND match finds no record at all, the same words are retried one by one: those results are marked `match: "relaxed"` with `matched_terms` and `query_terms`, so a caller can tell a fallback from a real hit and does not read it as "no memory". A strict hit is never mixed with fallback results.
 
 Limits: 100,000 characters per record; 512 MiB per input/decompressed file; 1,000 selected files/2 GiB per preview batch; bounded MCP results. Partial, corrupt and over-limit inputs fail explicitly.
 

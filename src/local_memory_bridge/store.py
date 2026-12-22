@@ -241,27 +241,50 @@ class Vault:
             return {**record, "id": rid, "revision": 1}
 
     def search(self, project, query, limit=5, kinds=None):
+        """Whole-word AND search, with a marked relaxed pass when the strict one finds nothing.
+
+        A strict hit is returned exactly as it always was. When every query word had to match and
+        nothing did, the same words are matched one by one, and those results carry
+        ``match: "relaxed"`` with ``matched_terms`` and ``query_terms`` so a caller can tell a
+        fallback from a real hit instead of concluding there is no memory.
+        """
         words = tokens(query)
         if not words or len(words) > 30 or len(query) > 2048 or not 1 <= limit <= 20:
             raise VaultError("invalid_query_or_limit")
         scope = self.scope(project)
         terms = [self.cipher.digest("term", scope.hex() + "\0" + word) for word in words]
-        placeholders = ",".join("?" for _ in terms)
         with self.lock:
-            rows = self.db.execute(
-                f"SELECT rid FROM terms WHERE scope=? AND term IN ({placeholders}) GROUP BY rid HAVING COUNT(DISTINCT term)=? ORDER BY rid LIMIT 200",
-                [scope, *terms, len(terms)],
-            ).fetchall()
-            result = []
-            for (rid,) in rows:
-                item = self.get(project, rid)
-                if kinds and item["kind"] not in kinds:
-                    continue
-                item["content_length"] = len(item["content"])
-                item["content"] = item["content"][:1200]
-                result.append(item)
+            result = self._search_terms(project, scope, terms, kinds, limit, strict=True)
+            if not result and len(terms) > 1:
+                result = self._search_terms(project, scope, terms, kinds, limit, strict=False)
+            return result
+
+    def _search_terms(self, project, scope, terms, kinds, limit, *, strict):
+        placeholders = ",".join("?" for _ in terms)
+        having = "HAVING COUNT(DISTINCT term)=?" if strict else "HAVING COUNT(DISTINCT term)>=1"
+        params = [scope, *terms, *([len(terms)] if strict else [])]
+        rows = self.db.execute(
+            f"SELECT rid, COUNT(DISTINCT term) AS hits FROM terms WHERE scope=? AND term IN ({placeholders}) GROUP BY rid {having} ORDER BY rid LIMIT 200",
+            params,
+        ).fetchall()
+        result = []
+        for rid, hits in rows:
+            item = self.get(project, rid)
+            if kinds and item["kind"] not in kinds:
+                continue
+            item["content_length"] = len(item["content"])
+            item["content"] = item["content"][:1200]
+            if not strict:
+                item["match"] = "relaxed"
+                item["matched_terms"] = hits
+                item["query_terms"] = len(terms)
+            result.append(item)
+        if strict:
             result.sort(key=lambda x: (x["kind"] != "decision", x["created_at"]), reverse=False)
-            return result[:limit]
+        else:
+            # More of the query matched first, then decisions, then oldest: the same order as a strict hit.
+            result.sort(key=lambda x: (-x["matched_terms"], x["kind"] != "decision", x["created_at"]))
+        return result[:limit]
 
     def update(
         self, project, rid, content, *, expected_revision, status=None, evidence_ids=None, quarantine=None

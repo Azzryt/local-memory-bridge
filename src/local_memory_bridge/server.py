@@ -76,7 +76,10 @@ def build_server(vault, project, client):
             Field(
                 min_length=1,
                 max_length=2048,
-                description="Whole words to search for, Arabic or English. All words must match (AND search); there is no semantic or fuzzy matching.",
+                description="Whole words to search for, Arabic or English. All words must match (AND search). "
+                "When no record holds all of them, the same words are retried one by one and those "
+                'results are marked match="relaxed" with matched_terms and query_terms; a strict hit is '
+                "never mixed with a fallback one. There is no semantic or fuzzy matching.",
             ),
         ],
         limit: Annotated[
